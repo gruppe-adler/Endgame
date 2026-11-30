@@ -909,7 +909,7 @@ class GRAD_Endgame_GameModeComponent : ScriptComponent
 				leader = cfg.GetFactionKeyTwo();
 		}
 
-		string orderText = string.Format("The cipher lies at grid %1 / %2. Bring it to a radio site and transmit.", Math.Round(cipherPos[0]), Math.Round(cipherPos[2]));
+		string orderText = string.Format("The cipher lies at grid %1. Bring it to a radio site and transmit.", SCR_MapEntity.GetGridLabel(cipherPos));
 		array<string> told = {};
 		if (leader.IsEmpty() || cfg.GetCipherRevealToDefenders())
 		{

@@ -78,7 +78,6 @@ class GRAD_Endgame_FieldLogDisplay : SCR_InfoDisplayExtended
 	protected bool m_bOrderDismissed;
 	protected bool m_bTxHidden;
 	protected bool m_bSpectatorHidden;
-	protected bool m_bLateJoinHinted;
 	protected GRAD_Endgame_EPhase m_eShownPhase = GRAD_Endgame_EPhase.WAITING;
 	protected string m_sShownOrder;
 	protected int m_iSeenNotice;
@@ -134,7 +133,7 @@ class GRAD_Endgame_FieldLogDisplay : SCR_InfoDisplayExtended
 		UpdateSpectator(gameMode);
 		UpdateResult(gameMode, timeSlice);
 		UpdateFieldLog(gameMode);
-		UpdateLateJoinHint();
+		GRAD_Endgame_LateJoin.Update(timeSlice);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -577,20 +576,6 @@ class GRAD_Endgame_FieldLogDisplay : SCR_InfoDisplayExtended
 	protected void OnOpenSlotting(float value = 0.0, EActionTrigger reason = 0)
 	{
 		GRAD_Endgame_LateJoin.Toggle();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Once per session: tell a late joiner without a slot that he may pick one, and how.
-	protected void UpdateLateJoinHint()
-	{
-		if (m_bLateJoinHinted)
-			return;
-
-		if (!GRAD_Endgame_LateJoin.IsMatchLive() || !GRAD_Endgame_LateJoin.IsOpen() || !GRAD_Endgame_LateJoin.LocalPlayerIsSlotless())
-			return;
-
-		m_bLateJoinHinted = true;
-		GRAD_Endgame_ClientInfo.PushNotice("Join in progress", "No slot yet. Press [Shift+O] to choose one.", 12);
 	}
 }
 

@@ -201,6 +201,13 @@ Setup in Workbench first: register `GRAD_Endgame_FieldLogDisplay` in the player 
 | 64 | Leader of the informed side at phase 3 | Decoded order card stays until [K] |
 | 65 | [J], [T], [U] | Field log opens/closes; transmission log hides/shows; spectator strip hides/shows |
 | 66 | Open the map | Status line at the bottom edge; not on the normal screen |
+| 67 | Second client joins in phase 1 or 2 | After about 3 s on the spectator screen the slotting menu opens once; its slot buttons are clickable under the notice; picking a slot spawns the player |
+| 68 | Late joiner presses Shift+O twice | Back to the spectator screen, then the slotting menu again; it does not reopen by itself |
+| 69 | Spectator: pause menu, Respawn, confirm | No death, no crash. Without a slot the slotting menu opens; a dead slotted player gets a notice |
+| 70 | Late joiner in phase 3 | No slotting menu; notice "Spectator only"; Shift+O and Respawn only repeat it |
+| 71 | Phase 3 begins while a late joiner is in the slotting menu | The menu closes, back to spectating, notice "Spectator only" |
+| 72 | Living carrier drops the cipher and leaves it for 3 s | Both sides get the notice "Cipher dropped" with a 3+3 digit grid and the "last known position" task; log line `cipher_last` ... `dropped` |
+| 73 | Someone picks the dropped cipher up again | The "last known position" task disappears for both sides |
 
 ## Results
 

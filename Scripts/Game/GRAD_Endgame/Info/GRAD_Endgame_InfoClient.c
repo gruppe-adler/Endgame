@@ -205,9 +205,10 @@ modded class COA_PlayerRplToOwnerManager
 		if (!isNew)
 			return;
 
-		string where = string.Format("near %1 / %2", Math.Round(position[0]), Math.Round(position[2]));
+		string grid = SCR_MapEntity.GetGridLabel(position);
+		string where = string.Format("near grid %1", grid);
 		if (radius > 0)
-			where = string.Format("within %1 m of %2 / %3", Math.Round(radius), Math.Round(position[0]), Math.Round(position[2]));
+			where = string.Format("within %1 m of grid %2", Math.Round(radius), grid);
 		SCR_HintManagerComponent.ShowCustomHint(where, label, 8);
 	}
 

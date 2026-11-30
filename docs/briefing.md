@@ -45,7 +45,7 @@ You always know the current phase and the time left from the map status line, an
 - The player transmitting (the operator) must stay within **5 m** of the set the whole time. If the operator leaves, dies or loses the cipher, the transmission is **interrupted** and the progress is paused. Starting it again continues from there. The cipher can be taken from a dead body.
 - The progress belongs to the side that made it. If the other side transmits at the same set, it starts at 0.
 - A transmitting radio set can be **heard** at about 150 m.
-- **Carrier down:** when the cipher carrier dies or is knocked unconscious, **both sides** get a task and a notice at the top of the screen with the last known position, blurred to within 25 m. It is cleared when a living player carries the cipher again.
+- **Carrier down or cipher dropped:** when the cipher carrier dies or is knocked unconscious, or the cipher is dropped (also: put into a vehicle or crate), **both sides** get a task and a notice at the top of the screen with the last known position, blurred to within 25 m. It is cleared when a living player carries the cipher again.
 - **Direction finding:** the enemy gets a search area of about 300 m around a transmitting site every minute. Expect them to come.
 - When a transmission reaches its end, the transmitting side wins.
 
@@ -75,7 +75,7 @@ You always know the current phase and the time left from the map status line, an
 | **Shift+K** | Dismiss the decoded order card |
 | **Shift+T** | Show or hide the transmission card |
 | **Shift+U** | Spectator card (dead in phase 3) |
-| **Shift+O** | Join in progress: if you connected after the match started and have no slot, open the slotting menu (press again to go back). Possible in phases 1 and 2, closed once phase 3 begins |
+| **Shift+O** | Join in progress: if you connected after the match started and have no slot, the slotting menu opens by itself once; Shift+O goes back to spectating or opens it again. Possible in phases 1 and 2; from phase 3 on you only spectate. The pause menu's Respawn never kills a spectator |
 
 Your objectives are also in the vanilla **task list** and on the map. Only your side sees its own objectives.
 

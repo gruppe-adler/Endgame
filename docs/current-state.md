@@ -26,7 +26,7 @@ players is `docs/briefing.md`.
 | `.../UI/` | `FieldLogDisplay` (HUD info display), `MapStatusLine`, `Typewriter` sounds, `AdminMenu`, `MapJournalGuard` |
 | `.../Replay/` | **Copy of BreakingContact's replay** (`GRAD_BC_*` renamed `GRAD_Endgame_*`) + `ReplayStubs` |
 | `.../Config/`, `.../Log/` | `GRAD_Endgame_Config` (all tunables, now NESTED: one `m_GRAD_Endgame` object with groups `m_Respawn`, `m_Factions`, `m_Fob`, `m_Documents`, `m_Fia`, `m_Radio`, `m_Hud`, `m_Match`, `m_Debug`; getters unchanged), match log (`$profile:GRAD_Endgame/match_*.log`) |
-| `.../GameMode/GRAD_Endgame_LateJoin.c` | Join in progress: Shift+O opens COALITION's slotting menu for a slotless late joiner (phases 1 and 2); server gate in a modded `COA_SlottingManager.UpdateSlotPlayerID` |
+| `.../GameMode/GRAD_Endgame_LateJoin.c` | Join in progress: COALITION's slotting menu opens once for a slotless late joiner, Shift+O toggles it (phases 1 and 2); pause-menu Respawn does not kill a spectator body; server gate in a modded `COA_SlottingManager.UpdateSlotPlayerID` |
 | `.../Objectives/GRAD_Endgame_NoPickup.c` | Modded `SCR_InventoryAction`: refuses every inventory action on a document site (the site prefab inherits a vanilla inventory item) |
 | `.../Replay/GRAD_Endgame_*Tracker.c`, `ExplosiveCatalog`, `DetonationWatcher` | Shots, grenades, smoke, rockets for the replay (ported from BreakingContact). Hooked in by minimal overrides in `Prefabs/Characters/Core/Character_Base.et`, `Prefabs/Weapons/Core/{Ammo_Rocket,FragGrenade,SmokeGrenade}_Base.et` and a component on the lobby entity |
 | `Missions/Endgame89.conf` + `Scripts/.../Config/GRAD_Endgame_Config.c` | **The options.** `GRAD_Endgame_Config` is a `SCR_MissionHeader` subclass: all values live in the mission file (currently a TEST config, see "Before a real match"); a server overrides any of them under `game.gameProperties.missionHeader` (`server_config.sample.json` lists all 70). There is no separate config file |
@@ -57,7 +57,7 @@ Dependencies (`addon.gproj`): the base game, COALITION Lobby, Coalition VON.
    any death after it is final (permadeath switches on after a grace period for the released ones). Anyone carrying the cipher may transmit
    (`m_eTransmissionRole 1`).
    When the cipher carrier goes down (dead or unconscious) BOTH sides get a task and a HUD notice with the last known position, blurred to `m_fCipherLastKnownRadius` (25 m). It is cleared when a living player carries the cipher again; the other side's stale "Recover the cipher" task is removed at the first pickup.
-   Join in progress: a player who connects after the match went live has no slot and (COALITION only offers slotting during safestart) sees no lobby. A HUD hint and Shift+O open the slotting menu until the phase `m_eLateJoinClosesAt` (default RADIO = phases 1 and 2) begins.
+   Join in progress: a player who connects after the match went live has no slot and (COALITION only offers slotting during safestart) sees no lobby. The slotting menu opens by itself once, and Shift+O toggles it, until the phase `m_eLateJoinClosesAt` (default RADIO = phases 1 and 2) begins.
 5. Win: transmission finished, or a side eliminated (only if both sides had players at phase 3
    start), or time (COALITION limit 60 min = draw). Then the replay plays, then COALITION's AAR.
 
@@ -84,7 +84,7 @@ Dependencies (`addon.gproj`): the base game, COALITION Lobby, Coalition VON.
 | Admin RPCs (advance phase, end match, threshold) | **written** | No UI; need a console or a menu |
 | Gearscripts | works, 6 check errors | Inherited from BreakingContact; radios are shared default items (see below) |
 | Nested config (`m_GRAD_Endgame` groups) | **open, broken** | Server JSON overrides in the nested layout work, but the nested values in `Missions/Endgame89.conf` are NOT applied (local Workbench play: self-tests and `m_fDebugTimeScale 10` ignored; earlier server: empty garrison lists). The code defaults therefore carry the prefab paths and arrays. `UIWidgets.Object` on the nested attributes did not help (checked 2026-11-15) |
-| Join in progress (Shift+O) | **written** | Untested: hint shows for a spectator?, key reaches the spectator screen?, slot pick spawns him, refusal after the window (`late_join_refused`) |
+| Join in progress (auto menu, Shift+O) | **written** | Untested, see test-routine 67 to 71 |
 | Cipher carrier-down notice and task | **written** | Played once: `cipher_last` line, notice and task appeared in the match log; the radius, clearing and both sides' notice are untested with two sides |
 | Replay: shots, smoke, HE, rockets | **written** | Trackers ported. First test: one of two HE showed, smoke did not. Likely cause fixed (grenade poll gave up after 180 s in an inventory), not retested. Debug prints are off because the `.conf` debug flag is ignored |
 | Replay: FIA colour, FIA-crewed vehicles | **written** | FIA = neutral icons tinted green; a vehicle with no faction of its own takes its occupant's faction (was recorded `Empty` = yellow). Untested |
@@ -120,7 +120,7 @@ Dependencies (`addon.gproj`): the base game, COALITION Lobby, Coalition VON.
 A. **Nested `.conf` values are ignored** (see the status table). Until fixed, the `.conf` test values (debug scale 10, self-tests, debug log) do nothing, and so does any other value the `.conf` sets above the code default. Idea: in `GRAD_Endgame_ConfigLoader` read the container (`BaseContainer.GetObject("m_GRAD_Endgame")` and each group) and copy it into the instance with `BaseContainerTools.WriteToInstance`; for a real header the same repair would have to run without overwriting server JSON overrides. Not built.
 B. **Physics crash**, server and a client, both in `Physics simulation` with no script stack. The server log had nine `Attempting to send an RPC through unregistred item` errors from the (removed) `RequestUserLock`. Next A/B: disable the `RigidBody` on `EG_IntelligenceFolder_E_01` (the script places the folders anyway), or put the document site back on the old paper prop.
 C. **A FOB that will not fall** (documents never appear): read `garrison_left` in the match log; consider "most of the garrison dead" or a radius rule.
-D. **Late join key and hint** need a test with a second client; if Shift+O does nothing on the spectator screen, find the input context COALITION's spectator menu activates and add the action to it.
+D. **Late join** needs a test with a second client (test-routine 67 to 71). A client crashed in `Physics simulation` on 2026-11-29, 4 ms after a death, when a late-joining spectator pressed Respawn; the likely cause is `ForceDeath()` on COALITION's physics-less spectator body. Guarded in `GRAD_Endgame_LateJoin.c`; worth reporting to COALITION.
 
 0. **Document site (EG folder prefab).** Check on the next run: no `cannot be combined` error, the folder sits on its table, "Copy documents" appears, no pickup prompt, inactive sites are hidden. If the action does not appear, check the Copy action's context in the inherited actions manager. Also the site at 5507,10551 only has a drill bench in reach.
    0b. **Cipher visual:** give `GRAD_Endgame_CipherItem` a real inventory item with a model
